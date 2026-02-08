@@ -2,6 +2,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import logging
+import requests
 import os
 
 # Configuration for Email (Environment variables are best, but for this standalone CLI I'll ask user for input or use placeholders)
@@ -52,3 +53,22 @@ def send_price_alert(product_name, new_price, url, recipient_email, sender_email
         logging.info(f"Email sent to {recipient_email} for {product_name}")
     except Exception as e:
         logging.error(f"Failed to send email: {e}")
+
+def send_telegram_alert(message, bot_token, chat_id):
+    """
+    Sends a message to a specific Telegram chat via the Bot API.
+    """
+    api_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    
+    payload = {
+        'chat_id': chat_id,
+        'text': message,
+        'parse_mode': 'Markdown'
+    }
+
+    try:
+        response = requests.post(api_url, json=payload)
+        response.raise_for_status() 
+        logging.info("Telegram notification sent successfully!")
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Failed to send Telegram alert: {e}")

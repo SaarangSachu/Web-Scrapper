@@ -61,7 +61,10 @@ class PricePatrolApp(ctk.CTk):
         self.scheduler_btn.grid(row=3, column=0, padx=20, pady=10)
         
         self.email_btn = ctk.CTkButton(self.sidebar_frame, text="Configure Email", command=self.config_email_dialog)
-        self.email_btn.grid(row=5, column=0, padx=20, pady=(10, 20))
+        self.email_btn.grid(row=5, column=0, padx=20, pady=(10, 10))
+
+        self.telegram_btn = ctk.CTkButton(self.sidebar_frame, text="Configure Telegram", fg_color="#34A853", hover_color="#2D8E46", command=self.config_telegram_dialog)
+        self.telegram_btn.grid(row=6, column=0, padx=20, pady=(0, 20))
 
 
         # --- Main Area ---
@@ -215,6 +218,17 @@ class PricePatrolApp(ctk.CTk):
         main.EMAIL_CONFIG['recipient_email'] = recipient
         main.save_config()
         logging.info("Email configuration saved.")
+
+    def config_telegram_dialog(self):
+        token = ctk.CTkInputDialog(text="Enter Bot Token:", title="Telegram Token").get_input()
+        if not token: return
+        chat_id = ctk.CTkInputDialog(text="Enter Chat ID:", title="Chat ID").get_input()
+        if not chat_id: return
+        
+        main.EMAIL_CONFIG['telegram_token'] = token
+        main.EMAIL_CONFIG['telegram_chat_id'] = chat_id
+        main.save_config()
+        logging.info("Telegram configuration saved.")
 
 if __name__ == "__main__":
     app = PricePatrolApp()

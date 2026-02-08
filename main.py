@@ -17,11 +17,13 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
 
 CONFIG_FILE = "user_config.json"
 
-# Global config for email
+# Global config for email and telegram
 EMAIL_CONFIG = {
     'sender_email': '',
     'sender_password': '',
-    'recipient_email': ''
+    'recipient_email': '',
+    'telegram_token': '',
+    'telegram_chat_id': ''
 }
 
 def load_config():
@@ -74,7 +76,25 @@ def check_prices():
         
         if current_price <= target_price:
             logging.info("Target price met! Sending alert.")
-            if EMAIL_CONFIG['sender_email']:
+            
+            # Message for alert
+            msg = (
+                f"🚨 *Price Drop Alert!* 🚨\n\n"
+                f"📦 **Product:** {title_to_save}\n"
+                f"💰 **New Price:** ₹{current_price}\n"
+                f"🎯 **Target:** ₹{target_price}\n"
+                f"[Click to Buy]({url})"
+            )
+
+            # Try Telegram First
+            if EMAIL_CONFIG.get('telegram_token') and EMAIL_CONFIG.get('telegram_chat_id'):
+                 notifications.send_telegram_alert(
+                     msg,
+                     EMAIL_CONFIG['telegram_token'],
+                     EMAIL_CONFIG['telegram_chat_id']
+                 )
+            # Fallback to Email (or both if user desires, but let's prioritize Telegram as requested)
+            elif EMAIL_CONFIG.get('sender_email'):
                 notifications.send_price_alert(
                     title_to_save, 
                     current_price, 
@@ -84,7 +104,7 @@ def check_prices():
                     EMAIL_CONFIG['sender_password']
                 )
             else:
-                logging.warning("Email not configured. Skipping alert.")
+                logging.warning("No notification method configured. Skipping alert.")
 
 # Global flag for scheduler thread
 SCHEDULER_RUNNING = False
