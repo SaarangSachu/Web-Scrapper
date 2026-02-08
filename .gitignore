@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+.venv/
+env/
+venv/
+
+# Local Configuration & Data (Sensitive)
+user_config.json
+price_patrol.db
+debug_*.py
+*.log
+debug_output.txt
+
+# IDE
+.vscode/
+.idea/
